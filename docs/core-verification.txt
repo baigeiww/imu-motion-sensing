@@ -1,0 +1,43 @@
+Separate Kotlin compilation and JUnit Platform
+info: kotlinc-jvm 2.5.0 (JRE 25.0.4.1+-16960414-b635.79)
+  major version: 61
+Post-hoc cadence check before phase-balance correction
+variable sets=24 errors={0=24} falseAlerts=24/144
+Final synthetic regressions
+BLE input=880 decoded=883 Stats(droppedBytes=68, droppedPackets=4) count=5
+continuous CONFIRMED [CONFIRMED, CONFIRMED, CONFIRMED, CONFIRMED, CONFIRMED, CONFIRMED, CONFIRMED, CONFIRMED]
+continuous IMU_ONLY [IMU_ONLY, IMU_ONLY, IMU_ONLY, IMU_ONLY, IMU_ONLY, IMU_ONLY, IMU_ONLY, IMU_ONLY]
+continuous VISION_ONLY [VISION_ONLY, VISION_ONLY, VISION_ONLY, VISION_ONLY, VISION_ONLY, VISION_ONLY, VISION_ONLY, VISION_ONLY]
+fatigue slow=[0, 0, 0, 18, 43, 67, 83, 95] steady=[0, 0, 0, 0, 9, 0, 10, 0]
+clean CONFIRMED sets=108 errors={0=108} sourceMatches=648/648 falseAlerts=0/648 rate=0.0
+clean IMU_ONLY sets=108 errors={0=108} sourceMatches=648/648 falseAlerts=0/648 rate=0.0
+clean VISION_ONLY sets=108 errors={0=108} sourceMatches=648/648 falseAlerts=0/648 rate=0.0
+KIPPING RepCompleted(index=4, metrics=RepMetrics(concentricSec=1.46, eccentricSec=1.18, meanConcentricVelocityMps=0.3040919176790459, rangeOfMotionM=0.44397419981140707, peakSwingDps=31.498968835638046, peakTwistDps=1.7308147174732809, confidence=0.93531007, source=CONFIRMED, suspected=[KIPPING])) alerts=[Alert(type=KIPPING, confidence=0.93531007, repIndex=4)]
+SHORT_ROM RepCompleted(index=4, metrics=RepMetrics(concentricSec=1.46, eccentricSec=1.18, meanConcentricVelocityMps=0.14216518188624797, rangeOfMotionM=0.207561165553922, peakSwingDps=1.969883503314966, peakTwistDps=1.4167638148072776, confidence=0.93531007, source=CONFIRMED, suspected=[SHORT_ROM])) alerts=[Alert(type=SHORT_ROM, confidence=0.93531007, repIndex=4)]
+INCOMPLETE_HANG RepCompleted(index=4, metrics=RepMetrics(concentricSec=1.46, eccentricSec=1.18, meanConcentricVelocityMps=0.27935502936832685, rangeOfMotionM=0.4078583428777572, peakSwingDps=1.9703780520455267, peakTwistDps=1.417176847352378, confidence=0.93531007, source=CONFIRMED, suspected=[INCOMPLETE_HANG])) alerts=[Alert(type=INCOMPLETE_HANG, confidence=0.93531007, repIndex=4)]
+FAST_DESCENT RepCompleted(index=4, metrics=RepMetrics(concentricSec=2.1, eccentricSec=0.56, meanConcentricVelocityMps=0.21784803046372142, rangeOfMotionM=0.457480863973815, peakSwingDps=1.969923039496615, peakTwistDps=1.4166222358135134, confidence=0.93531007, source=CONFIRMED, suspected=[FAST_DESCENT])) alerts=[Alert(type=FAST_DESCENT, confidence=0.93531007, repIndex=4)]
+TWIST_LEAN RepCompleted(index=4, metrics=RepMetrics(concentricSec=1.46, eccentricSec=1.18, meanConcentricVelocityMps=0.280480024093584, rangeOfMotionM=0.40950083517663266, peakSwingDps=1.6813057021610935, peakTwistDps=52.389612372846194, confidence=0.93531007, source=CONFIRMED, suspected=[TWIST_LEAN])) alerts=[Alert(type=TWIST_LEAN, confidence=0.93531007, repIndex=4)]
+variable sets=24 errors={0=24} falseAlerts=0/144
+
+Test run finished after 281 ms
+[         4 containers found      ]
+[         0 containers skipped    ]
+[         4 containers started    ]
+[         0 containers aborted    ]
+[         4 containers successful ]
+[         0 containers failed     ]
+[        22 tests found           ]
+[         0 tests skipped         ]
+[        22 tests started         ]
+[         0 tests aborted         ]
+[        22 tests successful      ]
+[         0 tests failed          ]
+
+Gradle wrapper and offline startup failures
+Exception in thread "main" java.io.FileNotFoundException: ~/.gradle/wrapper/dists/gradle-9.9.4-bin/9fy51cd2aalxcmaz8rxec08il/gradle-9.9.4-bin.zip.lck (Operation not permitted)
+> Could not create service of type FileLockContentionHandler using BasicGlobalScopeServices.createFileLockContentionHandler().
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+   > java.net.SocketException: Operation not permitted

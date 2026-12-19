@@ -1,0 +1,33 @@
+# build / tooling
+.gradle/
+build/
+**/build/
+local.properties
+*.iml
+.idea/
+.DS_Store
+__pycache__/
+*.pyc
+.venv/
+tools/pose_server/.venv/
+tools/offline/tmp/
+tools/offline/tmp_video_taps/
+
+# personal recordings (contain faces/voices) and pulled sessions
+data/
+docs/shots/
+
+# big binaries: download as described in README
+models_dl/
+*.apk
+app/src/main/assets/*.tflite
+
+# vendor / course material (not ours to redistribute)
+IMU产品介绍.docx
+蓝牙5.0协议.docx
+SDK.txt
+乒乓球姿态分析.pptx
+
+# agent working files
+docs/codex-brief-*.md
+.claude/

@@ -1,0 +1,6 @@
+# Not pinned: only rtmlib 0.0.16 (requires Python >= 3.10) was confirmed on PyPI; its deps are unpinned there too.
+# The mock backend needs none of these.
+rtmlib
+onnxruntime
+opencv-python
+numpy
