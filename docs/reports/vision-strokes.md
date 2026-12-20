@@ -51,7 +51,7 @@
 [合成测试](../labeling/work_vis/tests.log)通过 5 项，覆盖最小间隔、缺帧、速度单位、选腕、画面平移与背身过滤。实拍核验重新读取源视频，对照所有 NPZ 的帧号、时间戳、关键点维度和有限值，复算 CSV 的峰时、腕侧、得分、低置信度计数和最小峰距。以下复现命令从项目根目录运行，按顺序等待各阶段结束，生成脚本用独占创建保护已有结果，已有输出时可单独运行测试和核验。
 
 ```sh
-P=/Users/hy/Desktop/imu/tools/pose_server/.venv/bin/python
+P=tools/pose_server/.venv/bin/python
 D=tools/offline/vision_strokes
 W=docs/labeling/work_vis
 mkdir -p "$W"

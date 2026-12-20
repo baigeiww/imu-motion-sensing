@@ -41,7 +41,7 @@
 在项目根目录使用以下命令生成分镜、补看局部并检查结果。最后一行可单独执行，只读校验输出。
 
 ```sh
-P=/Users/hy/Desktop/imu/tools/pose_server/.venv/bin/python
+P=tools/pose_server/.venv/bin/python
 W=docs/labeling/work
 "$P" -B "$W/sheets.py"
 "$P" -B "$W/extra.py" 0 miss0:r:65.50,66.80,68.10,69.50,77.90,79.20,99.50,100.70,101.90,103.10

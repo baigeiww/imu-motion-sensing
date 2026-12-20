@@ -63,7 +63,7 @@
 - 评估工具已修：0 次会话缺 reps/events 文件不再中止；eval 11 测试通过。
 - 电脑端大模型：协议 docs/remote-pose-protocol.md；Mac 服务 tools/pose_server/（venv=.venv, rtmlib 0.0.15 + onnxruntime 1.19.2 已装，模型 yolox_m+rtmpose-m 已下载到 ~/.cache/rtmlib，用户批准）；实测 balanced 全流程 270ms/帧（检测器占 250ms），姿态模型单独 22ms → 服务要做检测器跳帧（子代理在做）。手机端 camera/remote/ 已接入 PoseCameraController（自动回退本机 RTMPose→ML Kit），界面有"电脑模型""平滑"开关，骨架 17 点。
 - 手机上现在装的是更早的版本；**等服务端优化完、端到端联调后再装一次完整版（用户要求：不要频繁装包）**。
-- 报告/答辩草稿：docs/report-draft/（骨架+占位，未写结果）；adb 脚本：tools/*.sh。
+- 报告：docs/report/（已取代旧的 report-draft）；adb 脚本：tools/*.sh。
 
 ## 8. 状态更新（01:15）
 - 已删震动（代码/开关/权限）；语音报数默认开；无语音引擎时用"滴"；停止时念"训练结束，共完成X次"。AGENTS.md 已改为纯语音。

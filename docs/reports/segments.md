@@ -126,7 +126,7 @@ high 表示能看到球与拍面相接或紧邻且前后路径清楚，med 表�
 源候选为 `docs/labeling/candidates_<场次>.csv`。工作目录中的 0、1、2 依上表顺序对应各场。`pre.py`、`upper.py` 从 MP4 解码，`ball.py`、`lines.py` 辅助查找轨迹，`show.py` 生成连续帧图。`0.txt` 等为初读帧号，负号表示右侧。`review0` 等保存边界复读记录，`refined.py`、`match.py` 纳入放大复看后的修订。最终数值以分段 CSV 为准。在仓库根目录运行以下命令可复核文件、统计与示例图。
 
 ```sh
-P=/Users/hy/Desktop/imu/tools/pose_server/.venv/bin/python
+P=tools/pose_server/.venv/bin/python
 W=docs/labeling/work_seg
 "$P" -B "$W/export.py"
 "$P" -B "$W/check.py"

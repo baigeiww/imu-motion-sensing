@@ -39,3 +39,13 @@ docs/labeling/work/
 # 组内数据集（含视频，勿推送）
 dataset_tt_mini/
 dataset_tt_mini.zip
+
+# group-internal / generated (people, raw video, work dirs)
+docs/labeling/people*.json
+docs/labeling/prelim_*.csv
+docs/labeling/work_*/
+docs/reports/axes_work/
+docs/reports/who_is_who_work/
+docs/report/report.html
+IMU视觉乒乓球旋转识别_进度汇报_*
+测量数据/

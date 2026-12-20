@@ -67,7 +67,7 @@ a 核对前两场左侧，b 核对全部右侧，c 核对末场左侧。采集�
 [^clock]: [回调实测](../reports/frame-gaps-research.md)、[时间模型](../reports/imu-retime-raw.md)、[接收帧率与数据格式](../imu-data-format.md)。
 [^delay]: [逐路偏移 JSON](../measurements/impact_alignment.json)、[回调重建](../reports/imu-retime-raw.md)。
 [^who]: [映射与实物确认](../sensor-assignment.json)、[盲检记录](../reports/who-is-who.md)。
-[^ref]: [视频分段](../reports/segments.md)、[分工](../labeling/people.json)、[标注流程](../reports/label-win.md)、[合并表](../labeling/labels_all.csv)、[参考筛选](../reports/fusion-eval.md)。
+[^ref]: [视频分段](../reports/segments.md)、分工（组内保存，未入库）、[标注流程](../reports/label-win.md)、[合并表](../labeling/labels_all.csv)、[参考筛选](../reports/fusion-eval.md)。
 [^method]: [IMU 检测与留场试验](../reports/fusion-eval.md)、[视觉方法](../reports/vision-strokes.md)。
 [^swing]: [挥拍参数及计时边界](../reports/swing-params.md)、[拍柄轴](../measurements/s1_axes.json)。
 [^demo]: [回放验收](../reports/demo-playback.md)、[回放数据](../demo/data.js)、[参考行](../labeling/labels_all.csv) 与[报告表 6](report.md)。

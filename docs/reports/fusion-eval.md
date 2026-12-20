@@ -128,7 +128,7 @@
 从仓库根目录执行下列命令。实测回读固定参数 263 条、留出 293 条，两个窗口的合计命中与上表一致。首次执行 `"$P" -B imu_eval.py --out .` 生成文件，复跑请指定新目录，脚本拒绝覆盖已有结果。
 
 ```sh
-P=/Users/hy/Desktop/imu/tools/pose_server/.venv/bin/python
+P=tools/pose_server/.venv/bin/python
 cd tools/offline/fusion_eval
 "$P" -B imu_eval.py --claps
 "$P" -B eval_detections.py imu_detections_*.csv

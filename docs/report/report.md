@@ -55,7 +55,7 @@ $$
 
 将到达时刻对累计帧号拟合直线，迭代取残差最低的 20% 估计下包络，用斜率估计周期，用偏离下包络的量估计额外等待。若连续窗口的残差下沿整体跃升，算法另起一段，保留缺口。183238 两路估计周期均为 10.072 ms，分别标记 16 和 15 帧疑似缺失。延迟状态切换也能造成跃升，真实丢帧数未经抓包验证。这个模型仍留下一个未知的整体偏移，需要借助视频中的共同事件估计。[^retime]
 
-[^setup]: [器材与安装](../table-tennis-sensing-plan.md)、[实拍规格](../codex-brief-who-is-who.md)、[录制操作](../table-tennis-recording-guide.md)、[开发记录](../PROGRESS.md) 的乒乓球与单目方案、[视频实测](../reports/vision-strokes.md)。
+[^setup]: [器材与安装](../table-tennis-sensing-plan.md)、实拍规格（组内保存，未入库）、[录制操作](../table-tennis-recording-guide.md)、[开发记录](../PROGRESS.md) 的乒乓球与单目方案、[视频实测](../reports/vision-strokes.md)。
 [^ble]: [IMU 数据格式](../imu-data-format.md) 与 [回调实测及改进建议](../reports/frame-gaps-research.md)，采样质量示例限于会话 183238。
 [^who]: [对应配置与实物确认](../sensor-assignment.json)、[盲检与运动相关](../reports/who-is-who.md)。
 [^axes]: [s1 静置测量和 s2 推断](../measurements/s1_axes.json)、[球拍照片与轴向核对](../reports/imu-racket-axes.md)。
@@ -98,8 +98,8 @@ $$
 
 保留全部 IMU 候选。只在同场、同侧内，将时间差不超过 0.20 s 的两路候选一对一配对，成对时保留 IMU 时刻，其余视觉候选加入并集。另作事后分析，在合并前按全体视觉候选的腕速分数筛选。跨路去重控制重复报告，后续评价窗决定候选能否匹配人工参考，两者作用不同。[^imu][^results]
 
-[^labels]: [视频分段](../reports/segments.md)、[标注工具与分配](../reports/label-win.md)、[人员映射](../labeling/people.json)、[最终记录](../labeling/labels_all.csv)，按 [制图脚本](make_figs.py) 的 `analyse()` 统计。
-[^time]: [逐场逐拍柄偏移](../measurements/impact_alignment.json)、[旧时间换算与音频复核](../reports/fusion-eval.md)、[改用新偏移的说明](../codex-brief-demo.md)。算法可查 [impact_align.py](../../tools/offline/impact_align.py)。
+[^labels]: [视频分段](../reports/segments.md)、[标注工具与分配](../reports/label-win.md)、人员映射（组内保存，未入库）、[最终记录](../labeling/labels_all.csv)，按 [制图脚本](make_figs.py) 的 `analyse()` 统计。
+[^time]: [逐场逐拍柄偏移](../measurements/impact_alignment.json)、[旧时间换算与音频复核](../reports/fusion-eval.md)、改用新偏移的说明（组内保存，未入库）。算法可查 [impact_align.py](../../tools/offline/impact_align.py)。
 [^imu]: [IMU 特征、阈值、原候选复查和时间匹配](../reports/fusion-eval.md)。
 [^vision]: [视觉检测、选腕与事后调整](../reports/vision-strokes.md)。
 
@@ -294,7 +294,7 @@ $$
 
 ### 10.2 数据与命令
 
-[组内数据包](../../dataset_tt_mini/README.md) 按会话保存原片、原始回调、重建后的 IMU、元数据和事件。`strokes.csv` 可按击球 ID 连接 `strokes_imu/` 内的相对触球时间窗。视频含真实人物，限组内使用，不公开上传。下面的制图命令只读项目内 CSV 和 JSON，使用已有评估器，不需要加载原始视频或重新推理。
+组内数据包（组内保存，未入库） 按会话保存原片、原始回调、重建后的 IMU、元数据和事件。`strokes.csv` 可按击球 ID 连接 `strokes_imu/` 内的相对触球时间窗。视频含真实人物，限组内使用，不公开上传。下面的制图命令只读项目内 CSV 和 JSON，使用已有评估器，不需要加载原始视频或重新推理。
 
 从项目根目录运行。制图依赖现有 Python 环境中的 NumPy、Matplotlib 和中文字体。只复算数字可用首条 Python 命令。再次绘图时脚本逐字节核对同名图，若内容不同会停止，以保护已有图件。
 

@@ -1,5 +1,7 @@
 # 球拍传感器与画面左右球员的对应关系
 
+> 注:本文引用的证据图(`axes_work/`、`who_is_who_work/`)含真人画面和厂商手册摘录,仅组内保存,未入库,文中相应链接在仓库里打不开。
+
 三场结论一致，**左侧黑衣球员持 s1 球拍，右侧灰衣球员持 s2 球拍**，两项判断置信度均高。隐藏编号后目检，47/48 个时刻支持该配对，其中高置信挥拍 38/38。另选的 18/18 次出球方向与加速度突变吻合。两路延迟各扫 0–0.30 秒，每场 961 组的分区帧差均支持同一配对。唯一目检反例在 184821 的 92.53 秒，精确同步未验证（unverified）。
 
 ## 逐场判断
@@ -136,7 +138,7 @@
 
 ```sh
 cd docs/reports/who_is_who_work
-PY=/Users/hy/Desktop/imu/tools/pose_server/.venv/bin/python
+PY=tools/pose_server/.venv/bin/python
 "$PY" -B -W error::RuntimeWarning verify.py --report
 ```
 

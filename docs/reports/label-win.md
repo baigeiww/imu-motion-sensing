@@ -25,7 +25,7 @@ person,session,id,t_start,t_contact_ai,contact_t_s,cand_id,sensor,player,label,s
 在项目根目录核对旧发布目录仅有构建产物，删除该目录后重建。构建器拒绝覆盖现有包。以下命令可复核，重新试建时请给 `--out` 指定空目录，并将该目录传给核验脚本。
 
 ```sh
-P=/Users/hy/Desktop/imu/tools/pose_server/.venv/bin/python
+P=tools/pose_server/.venv/bin/python
 W=tools/labeling/win
 D=docs/labeling
 "$P" -B "$W/build_packages.py" --out "$D/dist/release"

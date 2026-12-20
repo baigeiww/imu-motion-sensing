@@ -1,5 +1,7 @@
 # 两支球拍的 IMU 轴向与拍心杠杆臂
 
+> 注:本文引用的证据图(`axes_work/`、`who_is_who_work/`)含真人画面和厂商手册摘录,仅组内保存,未入库,文中相应链接在仓库里打不开。
+
 ## 摘要
 
 **正对红胶、拍头向上、拍柄向下看**，s1 的 +X 朝红面外（高），+Y 朝左拍边（中）。s2 的 +X 朝黑面外（高），+Y 朝右拍边（中）。两拍 +Z 都沿柄指向柄尾、从蓝标向外（中高），−Z 指向拍心。按给定的 9 cm，两拍均取 **r ≈ (0, 0, −9) cm**。精确安装偏角 unverified。
@@ -122,7 +124,7 @@ s1 有 9/12 段由拍面内的 Y 主导，但与 X 的夹角中位数只有 50.8
 - **未做。** 未重新采集或改动任何实测数据，未改应用、依赖或清单，无需新增权限。未运行 Gradle、adb、网络或 pip，未编译（not compiled）。只需上述物理补测，无其他项目文件需交给所有者修改。
 
 ```sh
-py=/Users/hy/Desktop/imu/tools/pose_server/.venv/bin/python
+py=tools/pose_server/.venv/bin/python
 w=docs/reports/axes_work
 "$py" -I -B "$w/extract.py"
 "$py" -B "$w/analyze.py" --save
