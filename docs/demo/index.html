@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>击球回放 · 乒乓球动作分析</title>
+<style>
+:root{--ink:#14273b;--sub:#52677a;--line:#dce3e8;--human:#bf5019;--imu:#1562bd;--vision:#008270}
+*{box-sizing:border-box}
+body{margin:0;background:#f1f4f6;color:var(--ink);font:14px/1.45 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1080px;width:95%;margin:auto;padding:14px 0}
+header,nav,.row,.controls,.legend,.tools,.transport,h1{display:flex;align-items:center;gap:10px}
+header,.row,.tools{justify-content:space-between}
+header{margin-bottom:12px;flex-wrap:wrap}
+h1{font-size:21px;margin:0;letter-spacing:.03em}
+h2{font-size:15px;margin:0}
+button,select{font:inherit;color:inherit;background:white;cursor:pointer;border:1px solid #cdd7df;border-radius:7px;padding:6px 10px}
+button:hover,select:hover{background:#e9f1fa}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--imu)}
+nav label{display:flex;align-items:center;gap:7px;font-size:13px}
+.panel{background:white;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.top{display:grid;grid-template-columns:clamp(390px,50vh,560px) 1fr}
+.stage{width:100%;aspect-ratio:4/3;position:relative;background:#101a27;align-self:center}
+video{width:100%;height:100%;display:block;cursor:pointer;position:absolute}
+#problem{position:absolute;top:40%;text-align:center;width:100%;color:white;background:#14273be6;padding:12px}
+aside{padding:14px 24px;display:flex;flex-direction:column;justify-content:space-evenly;gap:10px}
+.sub,footer,small{color:var(--sub);font-size:12px}
+#stroke{font-weight:700;font-size:21px}
+#when{color:var(--human);font-size:20px;font-weight:650;background:transparent;border:0;padding:0}
+#when:hover{text-decoration:underline}
+#offsets{font-size:13px;margin-top:4px;color:var(--sub)}
+.transport button{padding:4px 9px;font-size:13px}
+table{width:100%;text-align:right;border-collapse:collapse}
+th,td{padding:5px 4px;border-top:1px solid var(--line);width:24%}
+th{font-weight:500;font-size:12px;color:var(--sub)}
+td{font-weight:600;font-size:16px}
+td:first-child,th:first-child{text-align:left;font-size:14px}
+.imu{color:var(--imu)}.vision{color:var(--vision)}.human{color:var(--human)}
+.controls{padding:9px 15px;border-top:1px solid var(--line);font-size:13px}
+#play{color:white;background:var(--ink);border:none;min-width:78px}
+#seek{flex:1;min-width:38px;accent-color:var(--imu);cursor:pointer}
+#now{min-width:62px;font-weight:650}
+.chart{margin-top:12px;padding:12px 18px 6px}
+.tools,.legend{flex-wrap:wrap}
+.legend label{display:flex;align-items:center;gap:4px;font-size:13px;cursor:pointer;font-weight:600}
+.legend input{margin:0;accent-color:currentColor;color:inherit;cursor:pointer}
+canvas{display:block;width:100%;height:clamp(220px,29vh,320px);cursor:crosshair}
+footer{text-align:center;padding:10px 0}
+kbd{font:inherit;color:var(--ink);background:white;border:1px solid #d5dee6;padding:1px 6px;border-radius:4px}
+@media(max-width:820px){.top{grid-template-columns:1fr}.stage{width:min(100%,480px);justify-self:center}aside{padding:12px 16px}
+main{max-width:600px}nav{flex-wrap:wrap}.chart{padding:10px}.controls{padding:8px;gap:6px}.row{flex-wrap:wrap}canvas{height:250px}}
+@media(max-height:790px) and (min-width:821px){main{padding:8px 0}header{margin-bottom:8px}.chart{margin-top:8px;padding-top:8px}aside{padding:8px 18px;gap:5px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1><svg aria-hidden="true" width="34" height="34" viewBox="0 0 36 36">
+<rect width="36" height="36" fill="#14273b" rx="10"/>
+<path d="M7 26l9-9" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+<ellipse cx="19" cy="15" rx="9" ry="10" transform="rotate(45 19 15)" fill="#fb8547"/>
+<circle cx="27" cy="26" r="3.2" fill="white"/></svg>乒乓球 · 击球回放</h1>
+<nav>
+<label>场次<select id="session"></select></label>
+<label>球员<select id="player"><option value="left">左侧球员</option><option value="right">右侧球员</option></select></label>
+</nav>
+</header>
+<section class="panel">
+<div class="top">
+<div class="stage">
+<video id="video" src="../../测量数据/20261219_183238/video.mp4" preload="auto" playsinline aria-label="比赛录像"></video>
+<div id="problem" role="alert" hidden></div>
+</div>
+<aside>
+<div class="row"><h2>最近的人工触球</h2>
+<div class="transport"><button id="prev">‹ 上一拍 K</button><button id="next">下一拍 J ›</button></div></div>
+<div>
+<div class="row"><span id="stroke"></span><button id="when" title="跳至本拍触球时刻"></button></div>
+<div id="offsets"></div>
+</div>
+<div class="row"><h2>本场检测结果</h2><small id="rule"></small></div>
+<table aria-label="当前球员整场计分">
+<thead><tr><th>检测器</th><th>匹配</th><th>漏检</th><th>多检</th></tr></thead>
+<tbody><tr><td class="imu">IMU</td><td></td><td></td><td></td></tr>
+<tr><td class="vision">视觉</td><td></td><td></td><td></td></tr></tbody>
+</table>
+</aside>
+</div>
+<div class="controls">
+<button id="play">▶ 播放</button>
+<span id="now"></span><input id="seek" type="range" min="0" step="0.001" value="0" aria-label="视频进度"><span id="duration"></span>
+<select id="rate" aria-label="播放速度"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option></select>
+</div>
+</section>
+<section class="panel chart">
+<div class="tools">
+<div><h2>球拍运动 <small id="source"></small></h2></div>
+<div class="legend">
+<label class="human"><input type="checkbox" id="human" checked>◆ 人工触球</label>
+<label class="imu"><input type="checkbox" id="imu" checked>● IMU 检出</label>
+<label class="vision"><input type="checkbox" id="vision" checked>▲ 视觉检出</label>
+</div>
+</div>
+<canvas aria-label="视频时间轴、触球标记、角速度模长与加速度模长"></canvas>
+</section>
+<footer><kbd>空格</kbd> 播放 / 暂停　 <kbd>←</kbd> <kbd>→</kbd> 步进 0.033 秒　 <kbd>J</kbd> 下一拍　 <kbd>K</kbd> 上一拍　 点击标记或曲线定位</footer>
+</main>
+<script src="data.js"></script>
+<script>
+'use strict';
+const {sessions,hz,tolerance} = window.REPLAY;
+const el = id => document.getElementById(id);
+const video = el('video'), session = el('session'), player = el('player');
+const canvas = document.querySelector('canvas'), ctx = canvas.getContext('2d');
+const lanes = ['human','imu','vision'];
+const colors = lanes.map(key => getComputedStyle(document.documentElement).getPropertyValue('--'+key));
+const types = {loop:'拉球类', push:'推挡 / 平击', other:'其他'};
+const signals = [['gyro','角速度','°/s','#215584'],['acc','加速度','g','#007c83']];
+let p, scales, hits, from, pixels, nearest, frame;
+const left = 88;
+const clamp = (v,a,b) => Math.min(b, Math.max(a,v));
+const duration = () => Number.isFinite(video.duration) ? video.duration : p.gyro.length / hz;
+function time(s) {
+  const ms = Math.round(s*1000);
+  return Math.floor(ms/60000) + ':' + ((ms%60000)/1000).toFixed(3).padStart(6,'0');
+}
+for (const name of Object.keys(sessions)) session.add(new Option(name, name));
+el('rule').textContent = '一对一匹配 · ±'+tolerance.toFixed(2)+' 秒';
+
+function loadPlayer() {
+  p = sessions[session.value].players[player.value];
+  scales = signals.map(([key]) => Math.ceil(p[key].reduce((a,b)=>Math.max(a,b),0)) || 1);
+  el('source').textContent = '　'+p.sensor.toUpperCase()+' · '+hz+' Hz · 已校正 '+Math.round(p.lag*1000)+' ms';
+  document.querySelectorAll('tbody tr').forEach((row,i) => {
+    const scores = p.scores[lanes[i+1]];
+    ['matched','missed','extra'].forEach((key,j) => row.cells[j+1].textContent = scores[key]);
+  });
+  render();
+}
+function startSession() {
+  video.playbackRate = Number(el('rate').value);
+  // Start with all three marker lanes populated when possible.
+  const example = p.human.find((_,i) => p.offsets.imu[i]!=null && p.offsets.vision[i]!=null);
+  video.currentTime = Math.max(0,(example ?? p.human[0] ?? 0) - 0.6);
+  render();
+}
+function fail() {
+  el('problem').hidden = false;
+  el('problem').textContent = '无法播放，请检查浏览器和文件 '+sessions[session.value].video;
+}
+function jump(t) {
+  if (t == null) return;
+  video.pause();
+  video.currentTime = clamp(t,0,duration());
+  render();
+}
+function toggle() {
+  if (!video.paused) return video.pause();
+  video.play().catch(err => { if (err.name !== 'AbortError') fail(); });
+}
+function step(dir) {
+  const t = video.currentTime;
+  const times = p.human;
+  // Allow for browser rounding on seek.
+  const i = dir > 0 ? times.findIndex(x => x > t+.002) : times.findLastIndex(x => x < t-.002);
+  jump(times[i]);
+}
+function inspect(t) {
+  const refs = p.human;
+  nearest = refs.reduce((i,x,j) => Math.abs(t-x)<Math.abs(t-refs[i]) ? j : i,0);
+  el('prev').disabled = !refs.length || t <= refs[0]+.002;
+  el('next').disabled = !refs.length || t >= refs[refs.length-1]-.002;
+  el('stroke').textContent = refs.length ? (nearest+1)+' / '+refs.length+'　'+types[p.labels[nearest]] : '无人工触球';
+  el('when').textContent = refs.length ? refs[nearest].toFixed(3)+' s' : '';
+  const offset = key => {
+    const dt = p.offsets[key][nearest];
+    if (dt == null) return '漏检';
+    const ms = Math.round(dt*1000);
+    return (ms>0?'+':'')+ms+' ms';
+  };
+  el('offsets').textContent = refs.length ? '相对触球　 IMU '+offset('imu')+'　 视觉 '+offset('vision') : '';
+}
+function line(x,y,x2,y2,color,width=1) {
+  ctx.strokeStyle=color;
+  ctx.lineWidth=width;
+  ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x2,y2); ctx.stroke();
+}
+function draw(t) {
+  const w = canvas.clientWidth, h = canvas.clientHeight, end = w-14;
+  const span = w < 570 ? 3 : 6;
+  pixels = (end-left)/span;
+  from = clamp(t-span/2,0,Math.max(0,duration()-span));
+  const x = s => left+(s-from)*pixels;
+  const bottom=h-23, top=78;
+  hits = [];
+  ctx.clearRect(0,0,w,h);
+  ctx.font='12px system-ui, sans-serif';
+  ctx.textAlign='center';
+  ctx.fillStyle='#52677a';
+  for (let s=Math.ceil(from);s<=from+span;s++) {
+    line(x(s),10,x(s),bottom,'#e5ebef');
+    ctx.fillText(s+'s',x(s),h-6);
+  }
+  ctx.textAlign='left';
+  ctx.fillText('视频时间',0,h-6);
+  const cursor = x(t);
+  line(cursor,6,cursor,bottom,'#14273b',1.6);
+  ctx.fillStyle='#14273b';
+  ctx.fillRect(cursor-4,4,8,4);
+  lanes.forEach((key,i) => {
+    const y=18+i*21, shown=el(key).checked;
+    ctx.fillStyle=shown?colors[i]:'#98a4ad';
+    ctx.fillText(['人工触球','IMU 检出','视觉检出'][i],0,y+4);
+    line(left,y,end,y,'#e5ebef');
+    if (!shown) return;
+    for (const s of p[key]) {
+      const u=x(s);
+      if (u<left || u>end) continue;
+      hits.push({x:u,y,t:s});
+      ctx.save();
+      ctx.translate(u,y);
+      ctx.beginPath();
+      if (i===0) { ctx.rotate(Math.PI/4); ctx.rect(-4,-4,8,8); }
+      if (i===1) ctx.arc(0,0,5,0,2*Math.PI);
+      if (i===2) { ctx.moveTo(0,-6); ctx.lineTo(6,5); ctx.lineTo(-6,5); }
+      ctx.fill();
+      ctx.restore();
+      ctx.setLineDash([3,4]);
+      line(u,top,u,bottom,colors[i]);
+      ctx.setLineDash([]);
+    }
+  });
+  signals.forEach(([key,title,unit,color],i) => {
+    const data=p[key], height=(bottom-top)/2-8, base=top+i*(height+8);
+    const y=v=>base+height*(1-v/scales[i]);
+    ctx.fillStyle=color;
+    ctx.fillText(title+' '+unit,0,base+14);
+    const value=data[Math.round(t*hz)];
+    ctx.font='bold 15px system-ui, sans-serif';
+    ctx.fillText(value==null?'—':value.toFixed(i?2:1),0,base+36);
+    ctx.font='12px system-ui, sans-serif';
+    ctx.textAlign='right';
+    ctx.fillStyle='#52677a';
+    ctx.font='10px system-ui, sans-serif';
+    for (const v of [0,scales[i]]) {
+      line(left,y(v),end,y(v),'#dce3e8');
+      ctx.fillText(v,left-6,y(v)+3);
+    }
+    ctx.textAlign='left';
+    ctx.fillStyle=color;
+    ctx.font='12px system-ui, sans-serif';
+    ctx.save();
+    ctx.beginPath(); ctx.rect(left,base-1,end-left,height+2); ctx.clip();
+    ctx.beginPath();
+    let started=false;
+    for (let k=Math.floor(from*hz);k<=Math.ceil((from+span)*hz);k++) {
+      const v=data[k];
+      if (v==null) { started=false; continue; }
+      if (started) ctx.lineTo(x(k/hz),y(v));
+      else ctx.moveTo(x(k/hz),y(v));
+      started=true;
+    }
+    ctx.strokeStyle=color; ctx.lineWidth=1.8; ctx.stroke();
+    ctx.restore();
+    if (value!=null) {
+      ctx.beginPath(); ctx.arc(cursor,y(value),4,0,2*Math.PI); ctx.fill();
+    }
+  });
+}
+function render() {
+  const t=video.currentTime;
+  el('now').textContent=time(t);
+  el('duration').textContent=time(duration());
+  el('seek').max=duration();
+  el('seek').value=t;
+  el('play').textContent=video.paused?'▶ 播放':'Ⅱ 暂停';
+  inspect(t);
+  draw(t);
+}
+function tick() {
+  render();
+  if (!video.paused) frame=requestAnimationFrame(tick);
+}
+session.onchange=()=>{
+  video.pause();
+  el('problem').hidden=true;
+  video.src=sessions[session.value].video;
+  loadPlayer();
+  session.blur();
+};
+player.onchange=()=>{ loadPlayer(); player.blur(); };
+video.onloadedmetadata=startSession;
+video.onerror=fail;
+video.onplay=()=>{ cancelAnimationFrame(frame); tick(); };
+video.onpause=video.onseeked=video.ontimeupdate=render;
+video.onclick=el('play').onclick=toggle;
+el('seek').oninput=e=>{ video.currentTime=Number(e.target.value); render(); };
+el('rate').onchange=e=>{ video.playbackRate=Number(e.target.value); e.target.blur(); };
+el('prev').onclick=()=>step(-1);
+el('next').onclick=()=>step(1);
+el('when').onclick=()=>jump(p.human[nearest]);
+for (const key of lanes) el(key).onchange=render;
+canvas.onclick=e=>{
+  const u=e.offsetX, v=e.offsetY;
+  const hit=hits.filter(h=>Math.abs(h.y-v)<=10 && Math.abs(h.x-u)<=10)
+                .sort((a,b)=>Math.abs(a.x-u)-Math.abs(b.x-u))[0];
+  if (hit) jump(hit.t);
+  else if (u>=left && u<=canvas.clientWidth-14) jump(from+(u-left)/pixels);
+};
+document.addEventListener('keydown',e=>{
+  if (e.altKey || e.ctrlKey || e.metaKey || e.target.tagName==='SELECT') return;
+  const actions={' ':toggle,arrowleft:()=>jump(video.currentTime-1/30),
+                 arrowright:()=>jump(video.currentTime+1/30),j:()=>step(1),k:()=>step(-1)};
+  const key=e.key.toLowerCase();
+  if (Object.hasOwn(actions,key)) {
+    e.preventDefault();
+    if (key!==' ' || !e.repeat) actions[key]();
+  }
+});
+loadPlayer();
+if (video.readyState>=1) startSession();
+if (video.error) fail();
+new ResizeObserver(()=>{
+  const ratio=window.devicePixelRatio || 1;
+  canvas.width=Math.round(canvas.clientWidth*ratio);
+  canvas.height=Math.round(canvas.clientHeight*ratio);
+  ctx.setTransform(ratio,0,0,ratio,0,0);
+  render();
+}).observe(canvas);
+</script>
+</body>
+</html>

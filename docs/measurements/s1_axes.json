@@ -1,0 +1,53 @@
+{
+ "sensor": "s1 (left racket), measured 2026-12-19 with imu_live.py on Mac, one sitting, 4 static poses",
+ "poses_g": {
+  "red_up_flat": [
+   0.991,
+   0.1,
+   0.056
+  ],
+  "black_up_flat": [
+   -0.998,
+   -0.098,
+   0.06
+  ],
+  "blade_down_butt_up": [
+   -0.032,
+   -0.087,
+   1.012
+  ],
+  "racket_horizontal_blade_right_red_toward_viewer": [
+   0.081,
+   0.998,
+   -0.044
+  ]
+ },
+ "axes_in_racket_terms": {
+  "+X": "red-face outward normal (about 5.8 deg toward +Y, 3.2 deg toward +Z)",
+  "+Z": "along handle from blade toward the butt (sensor end); -Z points to blade centre",
+  "+Y": "toward the left blade edge when viewed red-face-to-viewer, blade up, handle down"
+ },
+ "lever_arm_cm_sensor_frame": [
+  0.28,
+  0.77,
+  -8.96
+ ],
+ "lever_arm_note": "= -9 cm * unit(handle direction from pose 3); assumes blade centre on the handle axis; pose 3 hand-held, about +-5 deg",
+ "identity": "offsets match s1, not s2, of earlier sessions: z +0.056/+0.060 vs s1 +0.041/+0.048 and s2 -0.005/-0.029; assumes pose 1 was red-up as instructed",
+ "not_measured": [
+  "s2 (right racket) axes",
+  "pose 4 face/blade direction not logged (assumed as instructed)"
+ ],
+ "s2_inferred_not_measured_here": {
+  "+X": "black-face outward normal (red-face-up flat gave about -1 g on X in 3 of 3 sessions: (-0.999,+0.069,-0.029) etc.)",
+  "+Z": "along handle toward the butt, same as s1 (6/6 blade-down windows in the sessions read +Z; tilt about 3-17 deg, moving, so not precise)",
+  "+Y": "toward the RIGHT blade edge viewed red-face-to-viewer, blade up (right-handed frame: checked on the data, gyro vs attitude agree)",
+  "lever_arm_cm_sensor_frame": [
+   0.0,
+   0.0,
+   -9.0
+  ],
+  "uncertainty": "lateral component about +-1 cm (tilt about +-5 deg), not measured",
+  "status": "inferred from sessions 183238/184821/185121 + mount photos; s1 was measured directly"
+ }
+}

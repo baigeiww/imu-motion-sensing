@@ -31,3 +31,11 @@ SDK.txt
 # agent working files
 docs/codex-brief-*.md
 .claude/
+
+# built labelling packages (contain videos)
+docs/labeling/dist/
+docs/labeling/work/
+
+# 组内数据集（含视频，勿推送）
+dataset_tt_mini/
+dataset_tt_mini.zip

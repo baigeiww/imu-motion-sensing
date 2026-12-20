@@ -1,0 +1,14 @@
+{
+  "note": "Which IMU is on which player's racket. Applies to sessions 20261219_183238, 20261219_184821, 20261219_185121 (the phone-on-the-side, two-player recordings).",
+  "sessions": {
+    "20261219_183238": {"s1": "left player (black short sleeve)", "s2": "right player (grey T-shirt)"},
+    "20261219_184821": {"s1": "left player (black short sleeve)", "s2": "right player (grey T-shirt)"},
+    "20261219_185121": {"s1": "left player (black hooded long sleeve, horizontal grip)", "s2": "right player (grey T-shirt, pen grip)"}
+  },
+  "sources": [
+    "GPT-6.3 blind visual check: 47/48 moments agree, 38/38 high-confidence (docs/reports/who-is-who.md)",
+    "Claude: IMU-vs-video motion correlation, s1-dominant windows were left-dominant in 76-90% of windows",
+    "Owner: confirmed by inspecting the physical sensors/rackets (2026-12-19)"
+  ],
+  "status": "confirmed by owner; not verified for earlier sessions 20261219_174504 and 20261219_180943 (different setups)"
+}

@@ -1,0 +1,4 @@
+a total=80 loop=76 push=1 other=1 none=2 serve=12 backhand=0 manual=0
+b total=119 loop=24 push=75 other=19 none=1 serve=25 backhand=102 manual=0
+c total=35 loop=7 push=0 other=28 none=0 serve=10 backhand=0 manual=0
+击球段 234，补标 0，合计 234

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8"><title>击球动作标注</title>
+<style>
+body{font-family:-apple-system,"PingFang SC",sans-serif;margin:0;display:flex;height:100vh;background:#fafafa;color:#222}
+#left{flex:1;padding:12px;overflow:auto}
+#right{width:330px;border-left:1px solid #ddd;overflow:auto;background:#fff}
+video{width:100%;max-height:62vh;background:#000}
+button{font-size:15px;padding:8px 12px;margin:3px;border:1px solid #888;border-radius:6px;background:#fff;cursor:pointer}
+button.on{background:#2563eb;color:#fff;border-color:#2563eb}
+.row{padding:5px 10px;border-bottom:1px solid #eee;cursor:pointer;font-size:13px}
+.row.cur{background:#dbeafe}.row.done{color:#047857}
+.pill{display:inline-block;padding:1px 7px;border-radius:9px;font-size:12px;margin-left:6px;background:#eee}
+.left{border-left:4px solid #1f2937}.right_{border-left:4px solid #9ca3af}
+small{color:#666}
+</style></head><body>
+<div id="left">
+<div><b>1.</b> 视频 <input type="file" id="vf" accept="video/*"> &nbsp; <b>2.</b> 候选 CSV <input type="file" id="cf" accept=".csv"> &nbsp; <b>3.</b> 初标 CSV(可选) <input type="file" id="pf" accept=".csv"></div>
+<video id="v" controls muted></video>
+<div id="info" style="margin:6px 0;font-size:16px"></div>
+<div id="btns"></div>
+<div style="margin-top:6px"><button id="serve">发球 [S]</button><button id="replay">重放 [空格]</button><button id="prev">上一个 [←]</button><button id="next">下一个 [→]</button><button id="save">导出标注 CSV</button><span id="stat"></span></div>
+<p><small>快捷键:1 上旋(拉) 2 下旋(搓) 3 侧旋 4 平击/推挡/挡 5 不是击球 6 不确定 S 发球。每个候选自动循环播放击球前 1.2 秒到后 1.0 秒,0.5 倍速。进度自动存在浏览器里,可随时导出。标的是<b>动作类型</b>,不是球的真实转速。</small></p>
+<p><small>画面:左边穿黑衣 = s1,右边穿灰衣 = s2。候选里写了该击球对应的是哪位球员。</small></p>
+</div>
+<div id="right"></div>
+<script>
+const LABELS=[["1","topspin","上旋(拉)"],["2","backspin","下旋(搓)"],["3","sidespin","侧旋"],["4","flat","平击/推挡/挡"],["5","none","不是击球"],["6","unsure","不确定"]];
+let cands=[],pre={},lab={},cur=0,vname="",loop=null;
+const $=id=>document.getElementById(id),v=$("v");
+function parseCSV(t){const L=t.trim().split(/\r?\n/);const h=L[0].split(",");return L.slice(1).map(l=>{const c=l.split(",");const o={};h.forEach((k,i)=>o[k]=c[i]);return o})}
+$("vf").onchange=e=>{const f=e.target.files[0];vname=f.name;v.src=URL.createObjectURL(f)};
+$("cf").onchange=async e=>{cands=parseCSV(await e.target.files[0].text());const k=key();const s=localStorage.getItem(k);lab=s?JSON.parse(s):{};render();go(0)};
+$("pf").onchange=async e=>{parseCSV(await e.target.files[0].text()).forEach(r=>pre[r.id]=r);render()};
+function key(){return "lab:"+(cands.length?cands.length+":"+cands[0].t_video_s:"")}
+function persist(){localStorage.setItem(key(),JSON.stringify(lab))}
+function render(){
+ $("btns").innerHTML="";LABELS.forEach(([k,id,name])=>{const b=document.createElement("button");b.textContent=`[${k}] ${name}`;b.dataset.id=id;b.onclick=()=>setLabel(id);$("btns").appendChild(b)});
+ $("right").innerHTML="";cands.forEach((c,i)=>{const d=document.createElement("div");const L=lab[c.id];d.className="row"+(i==cur?" cur":"")+(L?" done":"");
+  const p=pre[c.id];d.innerHTML=`#${c.id} ${(+c.t_video_s).toFixed(1)}s <span class="pill ${c.player=="left"?"left":"right_"}">${c.player=="left"?"左 s1":"右 s2"}</span>`+(L?`<span class="pill">${name(L.label)}${L.serve?" 发球":""}</span>`:p?`<span class="pill" style="background:#fef3c7">初标:${name(p.label)}</span>`:"");
+  d.onclick=()=>go(i);d.id="r"+i;$("right").appendChild(d)});
+ mark();stat()}
+function name(id){const x=LABELS.find(l=>l[1]==id);return x?x[2]:id}
+function stat(){const n=Object.keys(lab).length;$("stat").textContent=` 已标 ${n}/${cands.length}`}
+function mark(){document.querySelectorAll("#btns button").forEach(b=>{const L=lab[cands[cur]?.id];b.classList.toggle("on",!!L&&L.label==b.dataset.id)});$("serve").classList.toggle("on",!!lab[cands[cur]?.id]?.serve)}
+function go(i){if(!cands.length)return;cur=Math.max(0,Math.min(cands.length-1,i));const c=cands[cur];
+ $("info").textContent=`#${c.id}  t=${(+c.t_video_s).toFixed(2)} s  ${c.player=="left"?"左边黑衣(s1)":"右边灰衣(s2)"}  峰值角速度 ${c.peak_gyro_dps} dps`+(pre[c.id]?`   初标:${name(pre[c.id].label)} ${pre[c.id].note||""}`:"");
+ document.querySelectorAll(".row").forEach((r,k)=>r.classList.toggle("cur",k==cur));const el=$("r"+cur);if(el)el.scrollIntoView({block:"center"});mark();replay()}
+function replay(){if(!cands.length)return;const t=+cands[cur].t_video_s;v.playbackRate=0.5;v.currentTime=Math.max(0,t-1.2);v.play();clearInterval(loop);loop=setInterval(()=>{if(v.currentTime>t+1.0){v.currentTime=Math.max(0,t-1.2)}},80)}
+function setLabel(id){const c=cands[cur];const o=lab[c.id]||{};lab[c.id]={label:id,serve:!!o.serve};persist();render();go(cur+1)}
+$("serve").onclick=toggleServe;function toggleServe(){const c=cands[cur];const o=lab[c.id]||{label:pre[c.id]?.label||"unsure"};o.serve=!o.serve;lab[c.id]=o;persist();render();mark()}
+$("replay").onclick=replay;$("prev").onclick=()=>go(cur-1);$("next").onclick=()=>go(cur+1);
+$("save").onclick=()=>{const rows=["id,t_video_s,sensor,player,label,serve,preliminary"];cands.forEach(c=>{const L=lab[c.id];rows.push([c.id,c.t_video_s,c.sensor,c.player,L?L.label:"",L&&L.serve?1:0,pre[c.id]?pre[c.id].label:""].join(","))});
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([rows.join("\n")],{type:"text/csv"}));a.download="labels_"+(vname||"session")+".csv";a.click()};
+document.addEventListener("keydown",e=>{if(e.target.tagName=="INPUT")return;const k=e.key.toLowerCase();const L=LABELS.find(l=>l[0]==k);
+ if(L)setLabel(L[1]);else if(k==="s")toggleServe();else if(k===" "){e.preventDefault();replay()}else if(k==="arrowleft")go(cur-1);else if(k==="arrowright")go(cur+1)});
+render();
+</script></body></html>

@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>击球标注</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#182f35;--muted:#506971;--line:#d6e1df;--green:#00685a;--mint:#e1f5eb}
+body{margin:0;background:#f3f6f5;color:var(--ink);font:15px/1.5 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+header,.row,.between{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,.between{justify-content:space-between}
+header{background:white;padding:12px 2vw;border-bottom:1px solid var(--line)}
+h1,h2{margin:0;font-size:20px}h2{font-size:17px}
+small,#saved,#clock{font-size:13px;color:var(--muted)}
+button,select{background:white;color:inherit;font:inherit;cursor:pointer;border:1px solid #bccdca;border-radius:7px;padding:7px 11px}
+button:hover,select:hover{background:#edf6f4;border-color:var(--green)}
+button:focus-visible,select:focus-visible{outline:3px solid #3184bb}
+.primary,button[aria-pressed=true],button.primary:hover{background:var(--green);border-color:var(--green);color:white}
+.primary{font-weight:bold;padding:10px 18px}
+.notice{background:#fff0cf;color:#804300;padding:6px 2vw;font-weight:600}
+main{max-width:1460px;margin:auto;padding:14px 2vw;display:grid;grid-template-columns:minmax(0,1fr) 332px;gap:18px}
+section,aside{min-width:0}
+aside{background:white;border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;max-height:calc(100vh - 118px)}
+aside>div:first-child{padding:14px}
+#list{overflow:auto;min-height:130px;position:relative}
+#list button{width:100%;display:grid;grid-template-columns:102px 62px 1fr;text-align:left;align-items:center;border:0;border-top:1px solid #e9efed;border-radius:0;padding:10px;font-size:14px}
+#list button[aria-current=true]{background:var(--mint);box-shadow:inset 4px 0 var(--green);font-weight:bold}
+#list span{overflow-wrap:anywhere}
+.done{color:var(--green)}.pending{color:var(--muted)}
+progress,input{accent-color:var(--green)}
+progress{width:100%;height:10px}
+video{display:block;width:100%;height:clamp(240px,calc(100vh - 442px),64vh);background:#101b1e;border-radius:10px;cursor:pointer;margin:8px 0;object-fit:contain}
+#contact{font-weight:600;color:var(--green)}
+#low{padding:3px 7px;border-radius:5px}
+#seek{width:100%;cursor:pointer;margin:2px 0}
+#labels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:9px 0}
+#labels button{font-weight:600;font-size:16px;padding:9px 4px;text-wrap:balance}
+#labels .other{border-color:#b36a12}
+#labels .other[aria-pressed=false]{color:#804300;background:#fff0cf}
+#editor:not([hidden]){display:flex;gap:8px;align-items:center;margin:9px 0}
+#note{min-width:0;flex:1;font:inherit;padding:8px;border-radius:6px;border:1px solid #b36a12}
+kbd{font:inherit;font-size:14px;display:inline-block;border:1px solid #94b6ae;border-radius:5px;padding:0 6px;margin-right:6px}
+#side{background:var(--mint);color:var(--green);padding:4px 9px;border-radius:6px;font-weight:bold}
+#remove{color:#ac341d}#suggestion{color:#754009;overflow-wrap:anywhere}
+.line{margin-top:9px}
+@media(max-width:1180px){#labels{grid-template-columns:repeat(3,1fr)}#labels .other{grid-column:1/-1}}
+@media(max-width:1020px){main{grid-template-columns:minmax(0,1fr) 278px;gap:10px}#labels button{font-size:15px}button{padding:6px 8px}}
+@media(max-width:800px){main{display:block}aside{margin-top:15px;max-height:50vh}#labels{grid-template-columns:repeat(2,1fr)}#labels .other{grid-column:auto}}
+</style>
+</head>
+<body>
+<header>
+  <div class="row"><h1>击球标注 · <span id="person"></span></h1>
+    <select id="session" aria-label="选择场次"></select><small id="filename"></small></div>
+  <div class="row"><span id="saved" role="status"></span><b id="total"></b>
+    <button class="primary" id="export">导出标注 CSV</button></div>
+</header>
+<div class="notice" id="dataError" role="alert">标注数据未加载，请全部解压，确认 data.js 与 index.html 在同一个文件夹。</div>
+<div class="notice" id="preview" hidden>试用包 · 姓名和分工待确认，请勿用于正式标注。</div>
+<div class="notice" id="storageError" role="alert" hidden>浏览器无法读取或保存进度。请经常导出 CSV，并确认下载成功。</div>
+<div class="notice" id="mediaError" role="alert" hidden>视频无法播放。请全部解压，在 Edge 或 Chrome 打开，检查上方视频文件名和位置。</div>
+<main>
+<section>
+  <div class="between"><div class="row"><span id="side"></span><b id="current"></b><span class="notice" id="low" hidden>触球置信度低，请核对</span></div>
+    <div class="row"><button id="prev">← 上一条</button><button id="next">下一条 →</button></div></div>
+  <video id="video" muted playsinline preload="auto" aria-label="点击播放或暂停"></video>
+  <div class="between"><div class="row">
+    <button id="contact" title="跳到触球时刻"></button><small id="original"></small>
+    <button id="setContact">T 设为触球时刻</button>
+  </div><small id="mode"></small><span id="clock"></span></div>
+  <input id="seek" type="range" min="0" max="0" step="0.001" value="0" aria-label="拖动到视频任意位置校时或补标">
+  <div class="between">
+    <div class="row"><button id="play">播放</button><button id="replay">空格 重放</button>
+    <button id="back">, 退一帧</button><button id="forward">. 进一帧</button></div>
+    <div class="row" id="speeds"></div>
+  </div>
+  <div class="between line">
+    <div class="row"><button id="serve">S 发球</button><button id="backhand">B 反手</button><small>默认正手，可先标记再选动作</small></div>
+    <div class="row"><button id="add">N 补漏标</button><button id="remove" hidden>删除补标</button></div>
+  </div>
+  <div id="labels"></div>
+  <div id="editor" hidden>
+    <input id="note" type="text" autocomplete="off" aria-label="其他动作说明" placeholder="请填写动作或不确定的原因">
+    <button id="confirmNote" class="primary">回车 确认</button><button id="cancelNote">Esc 取消</button>
+  </div>
+  <div class="between"><small>只标自己打的球。找错拍时拖动校时，确实没有击球才选 9。</small>
+    <label><input id="ai" type="checkbox" autocomplete="off"> 显示 AI 建议</label></div>
+  <div id="suggestion" hidden></div>
+</section>
+<aside>
+  <div><div class="between"><h2 id="count"></h2><button id="jump">下一条未标</button></div>
+    <progress id="progress"></progress>
+    <small>编号　　　　　　 触球秒　　标注结果</small></div>
+  <div id="list"></div>
+</aside>
+</main>
+<script src="data.js"></script>
+<script>
+"use strict";
+if (window.STROKES) start(window.STROKES);
+function start(data) {
+  const $ = id => document.getElementById(id);
+  const labels = {loop:"拉球类（上旋/拉/弧圈/挑打）", push:"推挡·平击类（推挡/平击/攻球/扣）",
+                  other:"其他（搓切/高球等，请填写）", none:"不是击球"};
+  const keys = Object.keys(labels);
+  const digits = "1234";
+  const editor = $("editor"), note = $("note");
+  const video = $("video"), scenes = data.sessions;
+  const state = {answers:{}, manual:[], serial:0, dirty:false};
+  let scene, current, items, speed = 0.5, looping = true, ready = false;
+  const itemKey = item => item.session + "/" + item.id;
+  const answer = item => ({serve:item.serve, ...state.answers[itemKey(item)]});
+  const contact = item => answer(item).contact_t_s ?? item.t_contact;
+  const itemsFor = s => s.items.concat(state.manual.filter(m => m.session === s.session))
+    .sort((a,b) => a.t_contact - b.t_contact);
+  const all = () => scenes.flatMap(itemsFor);
+  const done = rows => rows.filter(r => answer(r).label).length;
+  const pressed = (button, on) => button.setAttribute("aria-pressed", String(!!on));
+  const suggestion = () => $("ai").checked && scene.suggestions[current.id];
+
+  $("person").textContent = data.display;
+  $("preview").hidden = !data.preview;
+  $("ai").checked = false;
+  for (const s of scenes) {
+    s.items.forEach(r => Object.assign(r, {session:s.session, sensor:s.sensor, player:s.player}));
+    const option = document.createElement("option");
+    option.value = s.session;
+    option.textContent = s.session + " · " + s.side;
+    $("session").appendChild(option);
+  }
+  $("session").disabled = scenes.length === 1;
+  try {
+    const saved = localStorage.getItem(data.packageId);
+    if (saved) Object.assign(state, JSON.parse(saved));
+    localStorage.setItem(data.packageId, JSON.stringify(state));
+  } catch { $("storageError").hidden = false; }
+
+  function persist(dirty = true) {
+    state.dirty = dirty;
+    try { localStorage.setItem(data.packageId, JSON.stringify(state)); }
+    catch { $("storageError").hidden = false; }
+    status();
+  }
+  function status() {
+    $("saved").textContent = state.dirty ? "有改动待导出" : "无待导出改动";
+  }
+  window.addEventListener("beforeunload", e => {
+    if (state.dirty || !editor.hidden) { e.preventDefault(); e.returnValue = ""; }
+  });
+
+  // Only explicit replay or changing the item restarts the short loop.
+  const begin = () => Math.max(0, (current.t_start ?? contact(current)) - 0.6);
+  const end = () => Math.min(video.duration, (current.t_end ?? contact(current)) + 0.6);
+  function play() {
+    if (!ready) return;
+    video.playbackRate = speed;
+    video.play().catch(e => {
+      if (e.name === "NotSupportedError") $("mediaError").hidden = false;
+      else if (e.name !== "AbortError") $("play").textContent = "点击播放";
+    });
+  }
+  function replay() {
+    looping = true;
+    $("mode").textContent = "整拍循环 · 拖动时间条校时或补标";
+    if (ready) { video.currentTime = begin(); play(); }
+  }
+  function scrub(t) {
+    if (!ready) return;
+    looping = false;
+    video.pause();
+    video.currentTime = Math.min(video.duration, Math.max(0, t));
+    $("mode").textContent = "全片定位 · T 校时，N 补标，空格重放";
+  }
+  $("contact").onclick = () => scrub(contact(current));
+  $("setContact").onclick = () => {
+    if (!ready || !Number.isFinite(video.currentTime)) return;
+    video.pause();
+    record({contact_t_s:video.currentTime});
+    render();
+  };
+  function step(direction) { scrub(video.currentTime + direction / 30); }
+  function toggle() { if (video.paused) play(); else video.pause(); }
+  video.onplay = () => $("play").textContent = "暂停";
+  video.onpause = () => $("play").textContent = "播放";
+  video.onerror = () => { ready = false; $("mediaError").hidden = false; };
+  video.onloadedmetadata = () => {
+    ready = true;
+    $("seek").max = video.duration;
+    replay();
+  };
+  video.onended = () => { if (looping && ready) replay(); };
+  function updateTime() {
+    if (ready) {
+      if (looping && !video.paused && !video.seeking && video.currentTime >= end()) replay();
+      $("seek").value = video.currentTime;
+      $("clock").textContent = video.currentTime.toFixed(3) + " / " + video.duration.toFixed(2) + " s";
+    }
+    requestAnimationFrame(updateTime);
+  }
+  $("seek").oninput = e => scrub(Number(e.target.value));
+  $("play").onclick = video.onclick = toggle;
+  $("replay").onclick = replay;
+  $("back").onclick = () => step(-1);
+  $("forward").onclick = () => step(1);
+  for (const rate of [0.25,0.5,1]) {
+    const b = document.createElement("button");
+    b.textContent = rate + "×";
+    pressed(b, rate === speed);
+    b.onclick = () => {
+      speed = rate;
+      video.playbackRate = rate;
+      for (const other of $("speeds").children) pressed(other, other === b);
+    };
+    $("speeds").appendChild(b);
+  }
+
+  function showSuggestion() {
+    const p = suggestion();
+    $("suggestion").hidden = !$("ai").checked;
+    $("suggestion").textContent = !$("ai").checked ? "" : !p ? "本条无建议" :
+      "关联候选建议 " + labels[p.label] + "　回车采用动作　" + p.note;
+  }
+  $("ai").onchange = showSuggestion;
+  function render() {
+    const rows = all(), n = done(items), count = done(rows);
+    $("total").textContent = "总进度 " + count + " / " + rows.length;
+    $("count").textContent = "本场 " + n + " / " + items.length;
+    $("progress").max = items.length;
+    $("progress").value = n;
+    $("jump").disabled = count === rows.length;
+    $("current").textContent = (current.manual ? "补标 " : "") + "#" + current.id;
+    $("low").hidden = current.contact_conf !== "low";
+    const adjusted = answer(current).contact_t_s != null;
+    $("contact").textContent = (adjusted ? "已校时 " : "") + "触球 " + contact(current).toFixed(3) + " 秒";
+    $("original").textContent = adjusted && !current.manual ? "AI 原值 " + current.t_contact.toFixed(3) + " 秒" : "";
+    $("remove").hidden = !current.manual;
+    pressed($("serve"), answer(current).serve);
+    pressed($("backhand"), answer(current).backhand);
+    keys.forEach((key,i) => pressed($("labels").children[i], answer(current).label === key));
+    showSuggestion();
+    const list = $("list");
+    list.replaceChildren();
+    let selected;
+    for (const item of items) {
+      const a = answer(item);
+      const b = document.createElement("button");
+      const values = ["#" + item.id, contact(item).toFixed(2),
+        (item.contact_conf === "low" ? "⚠ 低置信 · " : "") +
+        (a.label === "other" ? "✓ 其他 · " + a.note : a.label ? "✓ " + labels[a.label] : "○ 未标") +
+        (a.serve ? " · 发球" : "") + (a.backhand ? " · 反手" : "")];
+      for (const val of values) {
+        const span = document.createElement("span");
+        span.textContent = val;
+        b.appendChild(span);
+      }
+      b.className = a.label ? "done" : "pending";
+      b.onclick = () => go(item);
+      if (item === current) { b.setAttribute("aria-current","true"); selected = b; }
+      list.appendChild(b);
+    }
+    if (selected.offsetTop < list.scrollTop ||
+        selected.offsetTop + selected.offsetHeight > list.scrollTop + list.clientHeight) {
+      list.scrollTop = selected.offsetTop - list.clientHeight / 2;
+    }
+  }
+  function go(item) {
+    cancelNote();
+    const changed = !scene || scene.session !== item.session;
+    current = item;
+    scene = scenes.find(s => s.session === item.session);
+    items = itemsFor(scene);
+    if (changed) {
+      ready = false;
+      video.pause();
+      $("session").value = scene.session;
+      $("filename").textContent = scene.video;
+      $("side").textContent = scene.side;
+      $("mediaError").hidden = true;
+      $("clock").textContent = "";
+      video.src = scene.video;
+    }
+    render();
+    replay();
+  }
+  function move(delta) {
+    const target = items[items.indexOf(current) + delta];
+    if (target) go(target);
+  }
+  function nextOpen() {
+    const rows = all(), start = rows.indexOf(current) + 1;
+    const target = rows.slice(start).concat(rows.slice(0,start)).find(r => !answer(r).label);
+    if (target) go(target);
+    else render();
+  }
+  function openScene(s) {
+    const rows = itemsFor(s);
+    go(rows.find(r => !answer(r).label) || rows[0]);
+  }
+  $("session").onchange = e => {
+    openScene(scenes.find(s => s.session === e.target.value));
+    e.target.blur();
+  };
+  $("prev").onclick = () => move(-1);
+  $("next").onclick = () => move(1);
+  $("jump").onclick = nextOpen;
+
+  function record(fields) {
+    state.answers[itemKey(current)] = {...answer(current), ...fields, at:new Date().toISOString()};
+    persist();
+  }
+  function toggleFlag(flag) {
+    record({[flag]:!answer(current)[flag]});
+    render();
+  }
+  function cancelNote() {
+    editor.hidden = true;
+    note.value = "";
+    note.setCustomValidity("");
+  }
+  function label(value, text = "") {
+    const editing = !!answer(current).label;
+    const serve = !!answer(current).serve;
+    cancelNote();
+    record({label:value, serve, backhand:!!answer(current).backhand, note:text});
+    if (editing) render();
+    else nextOpen();
+  }
+  function choose(value, ai) {
+    if (value !== "other") return label(value);
+    if (editor.hidden || ai) note.value = ai?.note ?? answer(current).note ?? "";
+    editor.hidden = false;
+    note.focus();
+  }
+  function confirmNote() {
+    if (!note.value.trim()) {
+      note.setCustomValidity("请填写动作或不确定的原因");
+      note.reportValidity();
+      note.focus();
+      return;
+    }
+    label("other", note.value);
+  }
+  note.oninput = () => note.setCustomValidity("");
+  $("confirmNote").onclick = confirmNote;
+  $("cancelNote").onclick = cancelNote;
+  keys.forEach((key,i) => {
+    const b = document.createElement("button"), kbd = document.createElement("kbd");
+    kbd.textContent = digits[i];
+    if (key === "other") b.className = "other";
+    b.append(kbd, labels[key]);
+    b.onclick = () => choose(key);
+    $("labels").appendChild(b);
+  });
+  function add() {
+    if (!ready) return;
+    video.pause();
+    const item = {id:"m" + (++state.serial), manual:1, session:scene.session,
+      sensor:scene.sensor, player:scene.player, t_contact:video.currentTime, serve:false, cand_id:""};
+    state.manual.push(item);
+    persist();
+    go(item);
+  }
+  $("add").onclick = add;
+  $("remove").onclick = () => {
+    if (!current.manual || !confirm("删除这条补标？")) return;
+    const index = items.indexOf(current);
+    state.manual = state.manual.filter(m => m !== current);
+    delete state.answers[itemKey(current)];
+    persist();
+    go(items[index+1] || items[index-1]);
+  };
+  $("serve").onclick = () => toggleFlag("serve");
+  $("backhand").onclick = () => toggleFlag("backhand");
+  document.addEventListener("keydown", e => {
+    if (e.ctrlKey || e.altKey || e.metaKey || e.isComposing || e.keyCode === 229 || e.target === $("session")) return;
+    const key = e.key.toLowerCase();
+    if (!editor.hidden) {
+      if (key === "escape" || (key === "enter" && e.target === note)) {
+        e.preventDefault();
+        if (!e.repeat) key === "escape" ? cancelNote() : confirmNote();
+      }
+      return;
+    }
+    const shortcuts = {t:$("setContact").onclick, s:$("serve").onclick, b:$("backhand").onclick, n:add, " ":replay, arrowleft:()=>move(-1), arrowright:()=>move(1),
+      ",":()=>step(-1), ".":()=>step(1), "，":()=>step(-1), "。":()=>step(1),
+      enter:()=>{ const p = suggestion(); if (p) choose(p.label, p); }};
+    const action = /^[1-4]$/.test(key) ? () => choose(keys[digits.indexOf(key)]) : shortcuts[key];
+    if (typeof action !== "function") return;
+    e.preventDefault();
+    if (!e.repeat || [",",".","，","。"].includes(key)) action();
+  });
+
+  function csvField(value) {
+    const text = String(value);
+    return /[",\r\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
+  }
+  $("export").onclick = () => {
+    if (!editor.hidden) { note.focus(); return; }
+    const lines = ["person,session,id,t_start,t_contact_ai,contact_t_s,cand_id,sensor,player,label,serve,backhand,note,manual,labelled_at_iso"];
+    for (const r of all()) {
+      const a = answer(r);
+      lines.push([data.person,r.session,r.id,r.t_start ?? "",r.manual ? "" : r.t_contact,
+        contact(r),r.cand_id,r.sensor,r.player,a.label || "",
+        a.serve ? 1 : 0,a.backhand ? 1 : 0,a.note || "",r.manual || 0,a.at || ""].map(csvField).join(","));
+    }
+    const link = document.createElement("a");
+    const url = URL.createObjectURL(new Blob(["\ufeff" + lines.join("\r\n") + "\r\n"],
+      {type:"text/csv;charset=utf-8"}));
+    link.href = url;
+    link.download = "labels_" + data.person + ".csv";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+    persist(false);
+    $("saved").textContent = "请在下载记录中确认 CSV";
+  };
+  status();
+  const first = all();
+  go(first.find(r => !answer(r).label) || first[0]);
+  $("dataError").hidden = true;
+  updateTime();
+}
+</script>
+</body>
+</html>
