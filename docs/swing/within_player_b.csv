@@ -1,0 +1,3 @@
+scope,metric,n_loop,n_push,median_loop,median_push,diff,ci_lo,ci_hi
+b_all,gyro_peak_dps,24,75,984.846,320.882,663.964,557.695,764.833
+b_all,v_rot_peak_mps,24,75,1.513,0.454,1.06,0.908,1.194
