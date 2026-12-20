@@ -311,6 +311,8 @@ P=tools/pose_server/.venv/bin/python
 "$P" -B tools/offline/swing_params/verify.py
 ```
 
+第 6、7 章的新增图用 `tools/pose_server/.venv/bin/python -B docs/report/make_figs_ch67.py` 重画（需要 scikit-learn、pandas，同学的特征表已复制到 `docs/swing/stroke_features_teammate.csv`）。PDF 由 `docs/report/make_pdf.py` 生成（macOS WebKit，需要 markdown 与 pyobjc-framework-WebKit）。
+
 从原始数据重建检测候选还需要本机的姿态模型和原始会话。具体流程见 [IMU 重定时](../reports/imu-retime-raw.md)、[IMU 检测](../reports/fusion-eval.md)与[视觉离线处理](../reports/vision-strokes.md)。本稿未重跑原始信号到候选的完整链路。
 
 ## 附录 A　输入索引与口径核对
